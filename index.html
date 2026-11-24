@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== サイドバー ===== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <svg viewBox="0 0 60 30" class="logo-mark" aria-hidden="true">
+        <path d="M14 2 L22 2 L10 28 L2 28 Z M30 2 L38 2 L26 28 L18 28 Z M46 2 L54 2 L42 28 L34 28 Z"/>
+      </svg>
+      <span>StudyHub</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="home">
+        <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        ホーム
+      </button>
+      <button class="nav-item" data-view="tasks">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 6-6"/></svg>
+        課題一覧
+      </button>
+      <button class="nav-item" data-view="home" data-scroll="calendar-card">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        カレンダー
+      </button>
+      <button class="nav-item" data-view="home" data-scroll="progress-card">
+        <svg viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V6M19 20V12M3 20h18"/></svg>
+        進捗管理
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        設定
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <!-- ===== ホーム ===== -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-text">
+          <h1 id="date-big"></h1>
+          <p id="greeting" class="greeting"></p>
+          <span class="accent-bar"></span>
+          <p class="lead">今日のタスクと、課題の提出期限を確認しましょう。</p>
+        </div>
+        <!-- 右上の建物イラスト（写真の代わりのSVG） -->
+        <svg class="hero-art" viewBox="0 0 400 220" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfdff2"/><stop offset="1" stop-color="#eef3fa"/>
+            </linearGradient>
+            <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#7f9dc4"/><stop offset="1" stop-color="#3d5f8e"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="220" fill="url(#sky)"/>
+          <polygon points="150,150 400,60 400,72 150,162" fill="#f4f6f9"/>
+          <polygon points="170,162 400,72 400,220 170,220" fill="#dfe6ef"/>
+          <g fill="url(#glass)" opacity=".85">
+            <polygon points="200,170 240,154 240,220 200,220"/>
+            <polygon points="250,150 290,135 290,220 250,220"/>
+            <polygon points="300,131 340,116 340,220 300,220"/>
+            <polygon points="350,112 390,97 390,220 350,220"/>
+          </g>
+          <polygon points="230,95 400,0 400,30 230,110" fill="#e9eef5"/>
+          <g fill="url(#glass)" opacity=".7">
+            <polygon points="300,60 330,44 330,80 300,92"/>
+            <polygon points="340,38 370,22 370,64 340,76"/>
+          </g>
+          <rect width="400" height="220" fill="url(#fadeL)"/>
+        </svg>
+      </div>
+
+      <div class="dashboard">
+        <!-- 今日やること -->
+        <section class="card card-todo">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 6-6"/></svg>
+            <div>
+              <h2>今日やること</h2>
+              <p class="en">Todo</p>
+            </div>
+            <button id="todo-add-btn" class="round-btn" aria-label="追加">＋</button>
+          </div>
+          <div class="todo-box">
+            <form id="todo-form" class="todo-form" hidden>
+              <input id="todo-input" type="text" placeholder="やることを入力して Enter" required>
+              <button type="submit">追加</button>
+            </form>
+            <ul id="todo-list" class="todo-list"></ul>
+            <p id="todo-empty" class="empty">右上の ＋ から追加できます</p>
+          </div>
+        </section>
+
+        <!-- 提出期限が近い課題 -->
+        <section class="card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div>
+              <h2>提出期限が近い課題</h2>
+              <p class="en">Deadline</p>
+            </div>
+          </div>
+          <ul id="deadline-list" class="deadline-list"></ul>
+          <p id="deadline-empty" class="empty">未提出の課題はありません 🎉</p>
+        </section>
+
+        <!-- 課題の進捗状況 -->
+        <section class="card" id="progress-card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><path d="M4 20V14M9 20V10M14 20V6M19 20V12"/></svg>
+            <div>
+              <h2>課題の進捗状況</h2>
+              <p class="en">Progress</p>
+            </div>
+          </div>
+          <div class="progress-body">
+            <div id="donut" class="donut"><span id="donut-label"></span></div>
+            <ul class="legend">
+              <li><span class="dot done"></span>完了<b><span id="count-done">0</span> 件</b></li>
+              <li><span class="dot doing"></span>進行中<b><span id="count-doing">0</span> 件</b></li>
+              <li><span class="dot todo"></span>未着手<b><span id="count-todo">0</span> 件</b></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- カレンダー -->
+        <section class="card" id="calendar-card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <div>
+              <h2>カレンダー</h2>
+              <p class="en">Calendar</p>
+            </div>
+            <div class="month-nav">
+              <button id="prev-month" aria-label="前の月">‹</button>
+              <span id="month-label"></span>
+              <button id="next-month" aria-label="次の月">›</button>
+            </div>
+          </div>
+          <div class="calendar">
+            <div class="weekdays">
+              <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+            </div>
+            <div id="calendar-days" class="days"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== 課題一覧 ===== -->
+    <section id="view-tasks" class="view">
+      <h1 class="page-title">課題一覧</h1>
+      <section class="card">
+        <h2 class="sub-title">課題を追加</h2>
+        <form id="task-form" class="task-form">
+          <label>課題名<input id="task-title" type="text" placeholder="例：PHPのレポート" required></label>
+          <label>内容<input id="task-detail" type="text" placeholder="例：脆弱性の調査・まとめ"></label>
+          <label>提出期限<input id="task-due" type="date" required></label>
+          <label>状態
+            <select id="task-status">
+              <option value="todo">未着手</option>
+              <option value="doing">進行中</option>
+              <option value="done">完了</option>
+            </select>
+          </label>
+          <button type="submit" class="primary full">追加する</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="list-head">
+          <h2 class="sub-title">登録した課題</h2>
+          <select id="filter">
+            <option value="active">未完了のみ</option>
+            <option value="all">すべて</option>
+            <option value="done">完了のみ</option>
+          </select>
+        </div>
+        <ul id="task-list" class="task-list"></ul>
+        <p id="task-empty" class="empty">課題はありません</p>
+      </section>
+    </section>
+
+    <!-- ===== 設定 ===== -->
+    <section id="view-settings" class="view">
+      <h1 class="page-title">設定</h1>
+      <section class="card">
+        <h2 class="sub-title">データ</h2>
+        <p class="note">課題とやることは、このブラウザの中だけに保存されています。</p>
+        <button id="reset-btn" class="danger">すべてのデータを削除する</button>
+      </section>
+    </section>
+
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
