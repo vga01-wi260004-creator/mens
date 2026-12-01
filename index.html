@@ -98,12 +98,12 @@
             <button id="todo-add-btn" class="round-btn" aria-label="追加">＋</button>
           </div>
           <div class="todo-box">
-            <form id="todo-form" class="todo-form" hidden>
+            <form id="todo-form" class="todo-form">
               <input id="todo-input" type="text" placeholder="やることを入力して Enter" required>
               <button type="submit">追加</button>
             </form>
             <ul id="todo-list" class="todo-list"></ul>
-            <p id="todo-empty" class="empty">右上の ＋ から追加できます</p>
+            <p id="todo-empty" class="empty">今日やることを上の欄に入力しましょう</p>
           </div>
         </section>
 
@@ -118,6 +118,31 @@
           </div>
           <ul id="deadline-list" class="deadline-list"></ul>
           <p id="deadline-empty" class="empty">未提出の課題はありません 🎉</p>
+        </section>
+
+        <!-- 課題を追加 -->
+        <section class="card card-add" id="add-card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
+            <div>
+              <h2>課題を追加</h2>
+              <p class="en">New Assignment</p>
+            </div>
+            <span id="add-message" class="add-message"></span>
+          </div>
+          <form id="task-form" class="task-form add-form">
+            <label>課題名<input id="task-title" type="text" placeholder="例：PHPのレポート" required></label>
+            <label>内容<input id="task-detail" type="text" placeholder="例：脆弱性の調査・まとめ"></label>
+            <label>提出期限<input id="task-due" type="date" required></label>
+            <label>状態
+              <select id="task-status">
+                <option value="todo">未着手</option>
+                <option value="doing">進行中</option>
+                <option value="done">完了</option>
+              </select>
+            </label>
+            <button type="submit" class="primary">追加する</button>
+          </form>
         </section>
 
         <!-- 課題の進捗状況 -->
@@ -166,22 +191,6 @@
     <!-- ===== 課題一覧 ===== -->
     <section id="view-tasks" class="view">
       <h1 class="page-title">課題一覧</h1>
-      <section class="card">
-        <h2 class="sub-title">課題を追加</h2>
-        <form id="task-form" class="task-form">
-          <label>課題名<input id="task-title" type="text" placeholder="例：PHPのレポート" required></label>
-          <label>内容<input id="task-detail" type="text" placeholder="例：脆弱性の調査・まとめ"></label>
-          <label>提出期限<input id="task-due" type="date" required></label>
-          <label>状態
-            <select id="task-status">
-              <option value="todo">未着手</option>
-              <option value="doing">進行中</option>
-              <option value="done">完了</option>
-            </select>
-          </label>
-          <button type="submit" class="primary full">追加する</button>
-        </form>
-      </section>
       <section class="card">
         <div class="list-head">
           <h2 class="sub-title">登録した課題</h2>
