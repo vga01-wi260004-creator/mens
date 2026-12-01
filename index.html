@@ -87,40 +87,7 @@
       </div>
 
       <div class="dashboard">
-        <!-- 今日やること -->
-        <section class="card card-todo">
-          <div class="card-head">
-            <svg class="head-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 6-6"/></svg>
-            <div>
-              <h2>今日やること</h2>
-              <p class="en">Todo</p>
-            </div>
-            <button id="todo-add-btn" class="round-btn" aria-label="追加">＋</button>
-          </div>
-          <div class="todo-box">
-            <form id="todo-form" class="todo-form">
-              <input id="todo-input" type="text" placeholder="やることを入力して Enter" required>
-              <button type="submit">追加</button>
-            </form>
-            <ul id="todo-list" class="todo-list"></ul>
-            <p id="todo-empty" class="empty">今日やることを上の欄に入力しましょう</p>
-          </div>
-        </section>
-
-        <!-- 提出期限が近い課題 -->
-        <section class="card">
-          <div class="card-head">
-            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-            <div>
-              <h2>提出期限が近い課題</h2>
-              <p class="en">Deadline</p>
-            </div>
-          </div>
-          <ul id="deadline-list" class="deadline-list"></ul>
-          <p id="deadline-empty" class="empty">未提出の課題はありません 🎉</p>
-        </section>
-
-        <!-- 課題を追加 -->
+        <!-- 課題を追加（メイン） -->
         <section class="card card-add" id="add-card">
           <div class="card-head">
             <svg class="head-icon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
@@ -134,15 +101,51 @@
             <label>課題名<input id="task-title" type="text" placeholder="例：PHPのレポート" required></label>
             <label>内容<input id="task-detail" type="text" placeholder="例：脆弱性の調査・まとめ"></label>
             <label>提出期限<input id="task-due" type="date" required></label>
-            <label>状態
-              <select id="task-status">
-                <option value="todo">未着手</option>
-                <option value="doing">進行中</option>
-                <option value="done">完了</option>
-              </select>
+            <label>全体の量
+              <span class="amount-row">
+                <input id="task-total" type="number" min="0.1" step="any" placeholder="例：30" required>
+                <select id="task-unit">
+                  <option>ページ</option>
+                  <option>問</option>
+                  <option>時間</option>
+                  <option>枚</option>
+                  <option>文字</option>
+                  <option>%</option>
+                </select>
+              </span>
             </label>
-            <button type="submit" class="primary">追加する</button>
+            <label>すでに終わった量<input id="task-done" type="number" min="0" step="any" value="0"></label>
+            <button type="submit" class="add-btn">追加する</button>
           </form>
+          <p id="add-preview" class="add-preview"></p>
+        </section>
+
+        <!-- 毎日やる量（逆算） -->
+        <section class="card card-plan" id="plan-card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            <div>
+              <h2>毎日やる量（逆算）</h2>
+              <p class="en">Daily Plan</p>
+            </div>
+            <span id="plan-summary" class="plan-summary"></span>
+          </div>
+          <p class="plan-note">残りの量を「今日から提出日の前日まで」の日数で割って、1日にやる量を出しています。</p>
+          <ul id="plan-list" class="plan-list"></ul>
+          <p id="plan-empty" class="empty">未完了の課題はありません 🎉</p>
+        </section>
+
+        <!-- 提出期限が近い課題 -->
+        <section class="card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <div>
+              <h2>提出期限が近い課題</h2>
+              <p class="en">Deadline</p>
+            </div>
+          </div>
+          <ul id="deadline-list" class="deadline-list"></ul>
+          <p id="deadline-empty" class="empty">未提出の課題はありません 🎉</p>
         </section>
 
         <!-- 課題の進捗状況 -->
@@ -165,7 +168,7 @@
         </section>
 
         <!-- カレンダー -->
-        <section class="card" id="calendar-card">
+        <section class="card card-wide" id="calendar-card">
           <div class="card-head">
             <svg class="head-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
             <div>
@@ -210,7 +213,7 @@
       <h1 class="page-title">設定</h1>
       <section class="card">
         <h2 class="sub-title">データ</h2>
-        <p class="note">課題とやることは、このブラウザの中だけに保存されています。</p>
+        <p class="note">課題のデータは、このブラウザの中だけに保存されています。</p>
         <button id="reset-btn" class="danger">すべてのデータを削除する</button>
       </section>
     </section>
