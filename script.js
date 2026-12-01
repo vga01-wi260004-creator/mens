@@ -94,8 +94,6 @@ function renderHeader() {
   $("date-big").innerHTML =
     `<span class="num">${d.getMonth() + 1}</span>月<span class="num">${d.getDate()}</span>日 (${WEEK[d.getDay()]})`;
   const h = d.getHours();
-  $("greeting").textContent =
-    h >= 4 && h < 11 ? "おはようございます" : h < 18 && h >= 11 ? "こんにちは" : "こんばんは";
 }
 
 // ================= 今日やること =================
