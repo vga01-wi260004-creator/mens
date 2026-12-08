@@ -76,7 +76,7 @@ function sampleData() {
 
 // 前のバージョンで保存した課題（量がない課題）を、％で管理する形に変換
 function migrate(task) {
-  if (typeof task.total !== "number") {
+  if (task.total !== null && typeof task.total !== "number") {
     task.total = 100;
     task.unit = "%";
     task.done = task.status === "done" ? 100 : 0;
@@ -91,6 +91,7 @@ save();
 
 // 課題の状態は、終わった量から自動で決まる
 function statusOf(task) {
+  if (task.total === null) return task.completed ? "done" : "todo";
   if (task.done >= task.total) return "done";
   if (task.done > 0) return "doing";
   return "todo";
@@ -107,7 +108,7 @@ function planOf(task) {
   const left = daysLeft(task.due);
   const days = Math.max(left, 1);
   const remainingAtStart = Math.max(round1(task.total - start), 0);
-  const target = roundUp(remainingAtStart / days, task.unit);
+  const target = Math.min(roundUp(remainingAtStart / days, task.unit), remainingAtStart);
   const todayDone = Math.max(round1(task.done - start), 0);
   return {
     left,
@@ -166,8 +167,12 @@ function updatePreview() {
   const due = $("task-due").value;
   const unit = $("task-unit").value;
 
-  if (!total || !due) {
-    p.textContent = "全体の量と提出期限を入れると、1日にやる量を計算します。";
+  const hasAmount = total > 0;
+  $("task-unit").disabled = !hasAmount;
+  $("task-done").disabled = !hasAmount;
+
+  if (!hasAmount || !due) {
+    p.textContent = "課題名と提出期限だけでも登録できます。全体の量を入力すると、1日の目安を計算します。";
     return;
   }
   const remaining = Math.max(round1(total - done), 0);
@@ -177,7 +182,7 @@ function updatePreview() {
   }
   const left = daysLeft(due);
   const days = Math.max(left, 1);
-  const perDay = roundUp(remaining / days, unit);
+  const perDay = Math.min(roundUp(remaining / days, unit), remaining);
   const head = left < 0 ? "期限を過ぎています。今日中に" : "→";
   p.append(
     `${head} 1日`,
@@ -189,22 +194,32 @@ function updatePreview() {
   $(id).addEventListener("input", updatePreview);
 });
 
+function setAddFormOpen(open) {
+  $("add-card").hidden = !open;
+  $("add-toggle").setAttribute("aria-expanded", String(open));
+  $("add-toggle").textContent = open ? "課題入力を閉じる" : "＋課題を追加";
+  $(open ? "task-title" : "add-toggle").focus();
+}
+$("add-toggle").addEventListener("click", () => setAddFormOpen($("add-card").hidden));
+
 $("task-due").value = todayStr();
 $("task-form").addEventListener("submit", e => {
   e.preventDefault();
   const title = $("task-title").value.trim();
-  const total = round1(parseFloat($("task-total").value));
-  const done = round1(parseFloat($("task-done").value) || 0);
-  if (!title || !(total > 0)) return;
+  const quantity = $("task-total").value;
+  const total = quantity === "" ? null : round1(Number(quantity));
+  const due = $("task-due").value;
+  const done = round1(Number($("task-done").value));
+  if (!title || !due || (total !== null && !(total > 0))) return;
 
   state.tasks.push({
     id: Date.now(),
     title,
     detail: $("task-detail").value.trim(),
-    due: $("task-due").value,
+    due,
     total,
-    unit: $("task-unit").value,
-    done: Math.min(Math.max(done, 0), total),
+    unit: total === null ? "" : $("task-unit").value,
+    done: total === null ? 0 : Math.min(Math.max(done, 0), total),
   });
   save();
   renderAll();
@@ -220,39 +235,88 @@ $("task-form").addEventListener("submit", e => {
   $("task-total").value = "";
   $("task-done").value = 0;
   updatePreview();
-  $("task-title").focus();
+  setAddFormOpen(false);
 });
 
-// ================= 毎日やる量（逆算） =================
+function planTitle(task, left) {
+  const title = el("div", "plan-title");
+  title.append(
+    el("b", "", task.title),
+    el("span", "due-badge", `${dueLabel(left)} ・ ${formatJP(task.due)}`)
+  );
+  return title;
+}
+
+function completionButton(task) {
+  const button = el("button", "today-btn", task.completed ? "未完了に戻す" : "完了にする");
+  button.addEventListener("click", () => {
+    task.completed = !task.completed;
+    save();
+    renderAll();
+  });
+  return button;
+}
+
+function progressInput(task) {
+  const form = el("form", "progress-edit");
+  const label = el("label", "amount-edit", "終わった量");
+  const input = el("input");
+  input.type = "number";
+  input.min = 0;
+  input.max = task.total;
+  input.step = "any";
+  input.required = true;
+  input.value = task.done;
+  input.setAttribute("aria-label", `${task.title}の終わった量（${task.unit}）`);
+  label.append(input, `/ ${task.total}${task.unit}`);
+  const apply = el("button", "step-btn", "更新");
+  form.append(label, apply);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    setDone(task, input.valueAsNumber);
+  });
+  return form;
+}
+
+// ================= 今日やること =================
 function renderPlan() {
   const list = $("plan-list");
   list.innerHTML = "";
 
+  const today = todayStr();
   const active = state.tasks
-    .filter(t => statusOf(t) !== "done")
+    .filter(task => statusOf(task) !== "done" ||
+      (task.total !== null && task.dayLog?.date === today && task.dayLog.start < task.total))
     .sort((a, b) => a.due.localeCompare(b.due));
 
+  const measuredCount = active.filter(task => task.total !== null).length;
   let achievedCount = 0;
 
   active.forEach(task => {
+    if (task.total === null) {
+      const left = daysLeft(task.due);
+      const li = el("li", "plan-item plan-item-unmeasured " + levelOf(left));
+      const main = el("div", "plan-main");
+      main.append(planTitle(task, left), el("div", "plan-detail", task.detail || ""));
+      li.append(main, el("div", "plan-detail", "作業量未設定"), completionButton(task));
+      list.appendChild(li);
+      return;
+    }
+
     const plan = planOf(task);
     if (plan.achieved) achievedCount++;
     const percent = Math.round((task.done / task.total) * 100);
     const li = el("li", "plan-item " + levelOf(plan.left));
+    if (plan.achieved) li.classList.add("plan-achieved");
 
     // 左：課題名・期限・進み具合
     const main = el("div", "plan-main");
-    const title = el("div", "plan-title");
-    title.append(
-      el("b", "", task.title),
-      el("span", "due-badge", `${dueLabel(plan.left)} ・ ${formatJP(task.due)}`)
-    );
     const bar = el("div", "bar");
     const fill = el("span");
     fill.style.width = percent + "%";
     bar.appendChild(fill);
     main.append(
-      title,
+      planTitle(task, plan.left),
       el("div", "plan-detail", task.detail || ""),
       bar,
       el("div", "plan-progress", `${task.done} / ${task.total}${task.unit}（${percent}%）`)
@@ -285,16 +349,18 @@ function renderPlan() {
       setDone(task, task.done + (plan.target - plan.todayDone));
     });
     btns.append(minus, plus, finish);
-    todayBox.append(text, btns);
+    todayBox.append(text, progressInput(task), btns);
 
     li.append(main, daily, todayBox);
     list.appendChild(li);
   });
 
-  $("plan-summary").textContent = active.length
-    ? `今日の目標 ${achievedCount} / ${active.length} 達成`
-    : "";
-  $("plan-summary").hidden = active.length === 0;
+  $("plan-summary").replaceChildren(
+    el("span", "", "今日の目標 ".trim()),
+    el("strong", "plan-summary-count", `${achievedCount} / ${measuredCount}`),
+    el("span", "", " 達成".trim())
+  );
+  $("plan-summary").hidden = measuredCount === 0;
   $("plan-empty").hidden = active.length > 0;
 }
 
@@ -402,16 +468,7 @@ function renderTaskList() {
     const body = el("div", "body");
     body.append(el("div", "title", task.title), el("div", "detail", task.detail || ""));
 
-    // 終わった量を直接書きかえる欄
-    const edit = el("label", "amount-edit");
-    const input = el("input");
-    input.type = "number";
-    input.min = 0;
-    input.max = task.total;
-    input.step = "any";
-    input.value = task.done;
-    input.addEventListener("change", () => setDone(task, parseFloat(input.value) || 0));
-    edit.append(input, `/ ${task.total}${task.unit}`);
+    const edit = task.total === null ? completionButton(task) : progressInput(task);
 
     const del = el("button", "del", "✕");
     del.title = "削除";

@@ -87,24 +87,41 @@
       </div>
 
       <div class="dashboard">
+        <!-- 今日やること -->
+        <section class="card card-plan" id="plan-card">
+          <div class="card-head">
+            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+            <div>
+              <h2>毎日やる量（逆算）</h2>
+              <p class="en">Daily Plan</p>
+            </div>
+            <button type="button" class="add-toggle" id="add-toggle" aria-expanded="false" aria-controls="add-card">＋課題を追加</button>
+          </div>
+          <p id="add-message" class="add-message" role="status"></p>
+          <p id="plan-summary" class="plan-summary" role="status" hidden></p>
+          <p class="plan-note">残りの量を「今日から提出日の前日まで」の日数で割って、1日にやる量を出しています。</p>
+          <ul id="plan-list" class="plan-list"></ul>
+          <p id="plan-empty" class="empty">未完了の課題はありません 🎉</p>
+        </section>
+
         <!-- 課題を追加（メイン） -->
-        <section class="card card-add" id="add-card">
+        <section class="card card-add" id="add-card" hidden>
           <div class="card-head">
             <svg class="head-icon" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
             <div>
               <h2>課題を追加</h2>
               <p class="en">New Assignment</p>
             </div>
-            <span id="add-message" class="add-message"></span>
+
           </div>
           <form id="task-form" class="task-form add-form">
             <label>課題名<input id="task-title" type="text" placeholder="例：PHPのレポート" required></label>
             <label>内容<input id="task-detail" type="text" placeholder="例：脆弱性の調査・まとめ"></label>
             <label>提出期限<input id="task-due" type="date" required></label>
-            <label>全体の量
+            <label>全体の量（任意）
               <span class="amount-row">
-                <input id="task-total" type="number" min="0.1" step="any" placeholder="例：30" required>
-                <select id="task-unit">
+                <input id="task-total" type="number" min="0.1" step="any" placeholder="例：30">
+                <select id="task-unit" aria-label="作業量の単位" disabled>
                   <option>ページ</option>
                   <option>問</option>
                   <option>時間</option>
@@ -114,25 +131,10 @@
                 </select>
               </span>
             </label>
-            <label>すでに終わった量<input id="task-done" type="number" min="0" step="any" value="0"></label>
+            <label>すでに終わった量<input id="task-done" type="number" min="0" step="any" value="0" disabled></label>
             <button type="submit" class="add-btn">追加する</button>
           </form>
           <p id="add-preview" class="add-preview"></p>
-        </section>
-
-        <!-- 毎日やる量（逆算） -->
-        <section class="card card-plan" id="plan-card">
-          <div class="card-head">
-            <svg class="head-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
-            <div>
-              <h2>毎日やる量（逆算）</h2>
-              <p class="en">Daily Plan</p>
-            </div>
-            <span id="plan-summary" class="plan-summary"></span>
-          </div>
-          <p class="plan-note">残りの量を「今日から提出日の前日まで」の日数で割って、1日にやる量を出しています。</p>
-          <ul id="plan-list" class="plan-list"></ul>
-          <p id="plan-empty" class="empty">未完了の課題はありません 🎉</p>
         </section>
 
         <!-- 提出期限が近い課題 -->
