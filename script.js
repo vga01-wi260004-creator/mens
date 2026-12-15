@@ -522,3 +522,176 @@ function renderAll() {
 }
 renderAll();
 updatePreview();
+// 計算式を非表示にする
+const customStyle = document.createElement("style");
+customStyle.textContent = `
+  .daily-calc {
+    display: none;
+  }
+
+  .days .day {
+    height: auto;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 5px;
+    gap: 5px;
+    border: 1px solid #edf0f5;
+    min-width: 0;
+  }
+
+  .days .day.has-task::after {
+    display: none;
+  }
+
+  .calendar-task {
+    box-sizing: border-box;
+    width: 100%;
+    background: #eaf2ff;
+    color: #2456a6;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .calendar-task strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .calendar-deadline {
+    background: #ffe8e8;
+    color: #c93636;
+  }
+
+  .calendar-done {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .calendar {
+    overflow-x: auto;
+  }
+
+  .calendar .days,
+  .calendar .weekdays {
+    min-width: 630px;
+  }
+`;
+document.head.appendChild(customStyle);
+
+// 課題追加画面の計算式を消す
+const originalPreview = updatePreview;
+
+updatePreview = function () {
+  originalPreview();
+
+  const preview = $("add-preview");
+
+  preview.innerHTML = preview.innerHTML.replace(
+    /（残り[^）]*÷[^）]*）/g,
+    ""
+  );
+};
+
+["task-total", "task-done", "task-due", "task-unit"]
+  .forEach(id => {
+    $(id).addEventListener("input", updatePreview);
+  });
+
+// カレンダーに毎日の作業量を表示
+const originalCalendar = renderCalendar;
+
+renderCalendar = function () {
+  originalCalendar();
+
+  const cells = document.querySelectorAll(
+    "#calendar-days .day"
+  );
+
+  const first = new Date(calYear, calMonth, 1);
+  const start = new Date(
+    calYear, calMonth, 1 - first.getDay()
+  );
+
+  cells.forEach((cell, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+
+    const dateStr = toStr(date);
+    const offset = daysLeft(dateStr);
+
+    state.tasks.forEach(task => {
+      if (statusOf(task) === "done") return;
+
+      // 提出期限
+      if (dateStr === task.due) {
+        const deadline = el(
+          "div",
+          "calendar-task calendar-deadline",
+          "提出：" + task.title
+        );
+
+        cell.appendChild(deadline);
+      }
+
+      if (task.total === null || offset < 0) return;
+
+      const plan = planOf(task);
+
+      if (offset >= plan.days) return;
+
+      let amount;
+
+      if (offset === 0) {
+        amount = Math.min(
+          round1(task.total - task.done),
+          Math.max(0, round1(plan.target - plan.todayDone))
+        );
+      } else {
+        const remaining = Math.max(
+          0,
+          round1(task.total - task.done -
+            Math.max(0, plan.target - plan.todayDone))
+        );
+
+        const days = plan.days - 1;
+        const scale = task.unit === "時間" ? 2 : 1;
+
+        const before = Math.min(
+          remaining,
+          Math.ceil(remaining * scale * (offset - 1) / days) / scale
+        );
+
+        const after = Math.min(
+          remaining,
+          Math.ceil(remaining * scale * offset / days) / scale
+        );
+
+        amount = round1(after - before);
+      }
+
+      const item = el("div", "calendar-task");
+      item.appendChild(el("div", "", task.title));
+
+      if (offset === 0 && plan.achieved) {
+        item.classList.add("calendar-done");
+        item.appendChild(el("strong", "", "✓ 達成"));
+      } else {
+        if (amount <= 0) return;
+
+        item.appendChild(
+          el("strong", "", amount + task.unit)
+        );
+      }
+
+      cell.appendChild(item);
+    });
+  });
+};
+
+renderAll();
+updatePreview();
